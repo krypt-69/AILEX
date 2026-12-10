@@ -1,0 +1,37 @@
+{
+  "version": "0.1",
+  "prompts": [
+    {"id": 1,  "difficulty": "simple", "prompt": "Draw a triangle and label its three sides."},
+    {"id": 2,  "difficulty": "simple", "prompt": "Show a circle with its radius marked."},
+    {"id": 3,  "difficulty": "simple", "prompt": "Draw a square and rotate it 45 degrees."},
+    {"id": 4,  "difficulty": "simple", "prompt": "Show a rectangle that fades into view."},
+    {"id": 5,  "difficulty": "simple", "prompt": "Draw a line connecting two points."},
+    {"id": 6,  "difficulty": "simple", "prompt": "Show an arrow pointing to the right."},
+    {"id": 7,  "difficulty": "simple", "prompt": "Draw a red triangle."},
+    {"id": 8,  "difficulty": "simple", "prompt": "Show a blue circle and a green circle side by side."},
+    {"id": 9,  "difficulty": "simple", "prompt": "Draw a triangle, label it, and highlight one side."},
+    {"id": 10, "difficulty": "simple", "prompt": "Show a square that moves across the screen."},
+
+    {"id": 11, "difficulty": "medium", "prompt": "Explain the angles of an equilateral triangle with all three angles labelled."},
+    {"id": 12, "difficulty": "medium", "prompt": "Show how to calculate the area of a circle using radius and pi."},
+    {"id": 13, "difficulty": "medium", "prompt": "Demonstrate what a right angle is using two perpendicular lines."},
+    {"id": 14, "difficulty": "medium", "prompt": "Show the difference between a square and a rectangle."},
+    {"id": 15, "difficulty": "medium", "prompt": "Draw a triangle and then fade it out after 3 seconds."},
+    {"id": 16, "difficulty": "medium", "prompt": "Show two lines crossing to form an X shape."},
+    {"id": 17, "difficulty": "medium", "prompt": "Draw a triangle with each vertex labelled A, B, and C."},
+    {"id": 18, "difficulty": "medium", "prompt": "Show a circle getting bigger over time."},
+    {"id": 19, "difficulty": "medium", "prompt": "Draw a right-angled triangle and label the hypotenuse."},
+    {"id": 20, "difficulty": "medium", "prompt": "Show a line that rotates around one of its endpoints."},
+
+    {"id": 21, "difficulty": "hard", "prompt": "Explain how a network packet travels from your computer to a server."},
+    {"id": 22, "difficulty": "hard", "prompt": "Show how photosynthesis works in a leaf."},
+    {"id": 23, "difficulty": "hard", "prompt": "Explain binary search on a sorted array."},
+    {"id": 24, "difficulty": "hard", "prompt": "Show what happens when a cell divides."},
+    {"id": 25, "difficulty": "hard", "prompt": "Explain the difference between voltage and current."},
+    {"id": 26, "difficulty": "hard", "prompt": "Draw the human heart and show blood flow through the chambers."},
+    {"id": 27, "difficulty": "hard", "prompt": "Show how the graph of y equals x squared looks."},
+    {"id": 28, "difficulty": "hard", "prompt": "Explain how a router forwards packets between networks."},
+    {"id": 29, "difficulty": "hard", "prompt": "Show how an atom is structured with a nucleus and electrons."},
+    {"id": 30, "difficulty": "hard", "prompt": "Explain the water cycle with evaporation, condensation, and precipitation."}
+  ]
+}

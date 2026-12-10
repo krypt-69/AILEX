@@ -1,0 +1,19 @@
+{
+  "nvl_version": "0.1",
+  "scene_id": "triangle_intro",
+  "objects": [
+    {
+      "id": "t1",
+      "type": "triangle",
+      "geometry": { "kind": "equilateral", "side": 220 },
+      "properties": { "fill": "#3b82f6", "stroke": "#1e3a8a", "strokeWidth": 2, "opacity": 1 },
+      "position": { "x": 480, "y": 320 }
+    }
+  ],
+  "timeline": [
+    { "op": "create", "target": "t1", "at": 0.0 },
+    { "op": "animate", "target": "t1", "motion": "draw", "duration": 1.5, "at": 0.5, "easing": "easeInOut" },
+    { "op": "present", "target": "t1", "kind": "label", "text": "Equilateral Triangle", "at": 1.0 },
+    { "op": "present", "target": "t1", "kind": "measurement", "text": "side = 220", "at": 2.0 }
+  ]
+}

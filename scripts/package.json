@@ -1,0 +1,21 @@
+{
+  "name": "@ailex/scripts",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e:triangle": "tsx triangle-e2e.ts",
+    "generate": "tsx generate-lesson.ts"
+  },
+  "dependencies": {
+    "@ailex/timeline-engine": "workspace:*",
+    "@ailex/timeline-normalizer": "workspace:*",
+    "@ailex/lpf-packager": "workspace:*",
+    "@ailex/ai-generator": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3"
+  }
+}

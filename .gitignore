@@ -1,0 +1,69 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Node / Next.js build outputs
+.next/
+out/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# Python
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment (SECRETS)
+.env
+.env.*
+!.env.example
+!.env.example.*
+
+# Generated lesson artifacts (regenerable, binary)
+apps/web/public/*/
+!apps/web/public/.gitkeep
+apps/web/public/lessons-manifest.json
+
+# Benchmark + audio-spike reports
+apps/api/reports/
+
+# Script caches
+scripts/.triangle-e2e/
+
+# Logs, temp, OS, editor
+*.log
+logs/
+*.tmp
+*.bak
+*.orig
+*.rej
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Machine-specific pnpm store location
+.npmrc
