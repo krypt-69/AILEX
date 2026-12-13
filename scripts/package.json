@@ -5,13 +5,18 @@
   "type": "module",
   "scripts": {
     "e2e:triangle": "tsx triangle-e2e.ts",
-    "generate": "tsx generate-lesson.ts"
+    "generate": "tsx generate-lesson.ts",
+    "build:poc-heart": "tsx build-poc-heart.ts",
+    "build:prompt-lesson": "tsx build-prompt-lesson.ts",
+    "build:any-lesson": "tsx build-any-lesson.ts"
   },
   "dependencies": {
     "@ailex/timeline-engine": "workspace:*",
     "@ailex/timeline-normalizer": "workspace:*",
     "@ailex/lpf-packager": "workspace:*",
-    "@ailex/ai-generator": "workspace:*"
+    "@ailex/ai-generator": "workspace:*",
+    "@ailex/asset-processor": "workspace:*",
+    "@ailex/lesson-pipeline": "workspace:*"
   },
   "devDependencies": {
     "tsx": "^4.19.2",

@@ -17,26 +17,44 @@ async function callGroq(
   messages: Array<{ role: string; content: string }>,
   opts: GeneratorOptions,
 ): Promise<{ content: string; tokens_in: number; tokens_out: number }> {
-  // Retry up to 3 times on rate-limit errors (413, 429).
-  // Groq's TPM limit is 8000/min for the free tier; one plan is ~2000-3000
-  // tokens, so 3 attempts within a minute risks the ceiling.
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const r = await fetch(GROQ_URL, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${opts.api_key}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: opts.model ?? "openai/gpt-oss-120b",
-        messages,
-        response_format: { type: "json_object" },
-        temperature: 0.3,
-        max_tokens: 2500,  // was 4000 — enough for a 3-4 section plan
-        reasoning_effort: "low",  // cut internal reasoning tokens for gpt-oss models
-      }),
-    });
+  const max_attempts = 4;  // 1 original + 3 retries
+  let last_error_detail = "";
 
+  for (let attempt = 1; attempt <= max_attempts; attempt++) {
+    let r: Response;
+    try {
+      r = await fetch(GROQ_URL, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${opts.api_key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: opts.model ?? "openai/gpt-oss-120b",
+          messages,
+          response_format: { type: "json_object" },
+          temperature: 0.3,
+          max_tokens: 2500,
+          reasoning_effort: "low",
+        }),
+      });
+    } catch (fetch_err) {
+      // Node fetch throws bare "fetch failed" — the underlying cause is in .cause
+      const cause = (fetch_err as any)?.cause;
+      const code = cause?.code ?? cause?.errno ?? "unknown";
+      const msg = cause?.message ?? String(cause ?? fetch_err);
+      last_error_detail = `${code}: ${msg}`;
+      console.warn(`[generator] network error attempt ${attempt}/${max_attempts}: ${last_error_detail}`);
+      if (attempt === max_attempts) {
+        throw new Error(`Groq unreachable after ${max_attempts} attempts. Last error: ${last_error_detail}`);
+      }
+      // Exponential backoff: 3s, 6s, 12s
+      const wait_s = 3 * Math.pow(2, attempt - 1);
+      await new Promise(resolve => setTimeout(resolve, wait_s * 1000));
+      continue;
+    }
+
+    // We got an HTTP response — check status
     if (r.ok) {
       const j = await r.json();
       return {
@@ -46,21 +64,25 @@ async function callGroq(
       };
     }
 
+    // Rate limits: retry with backoff
     if (r.status === 413 || r.status === 429) {
       const body = await r.text();
       const retry_after = r.headers.get("retry-after");
       const wait_s = retry_after ? parseInt(retry_after, 10) : (attempt * 20);
-      console.warn(`[generator] ${r.status} rate limit — waiting ${wait_s}s before retry ${attempt}/3`);
-      if (attempt === 3) {
-        throw new Error(`Groq ${r.status} after 3 retries: ${body.slice(0, 200)}`);
+      console.warn(`[generator] ${r.status} rate limit — waiting ${wait_s}s before retry ${attempt}/${max_attempts}`);
+      if (attempt === max_attempts) {
+        throw new Error(`Groq ${r.status} after ${max_attempts} retries: ${body.slice(0, 300)}`);
       }
       await new Promise(resolve => setTimeout(resolve, wait_s * 1000));
       continue;
     }
 
-    throw new Error(`Groq ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    // Other HTTP errors — do NOT retry (they won't fix themselves)
+    const body = await r.text();
+    throw new Error(`Groq ${r.status}: ${body.slice(0, 300)}`);
   }
-  throw new Error("callGroq: unreachable");
+
+  throw new Error(`callGroq: unreachable (last: ${last_error_detail})`);
 }
 
 export interface GenerateResult {

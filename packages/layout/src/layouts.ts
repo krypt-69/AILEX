@@ -30,8 +30,17 @@ const DEFAULT_CENTER = { x: CANVAS_W / 2, y: CANVAS_H / 2 };
 export function defaultSize(obj: LayoutableObject): { w: number; h: number } {
   const geom = obj.geometry ?? {};
   switch (obj.type) {
-    case "icon": return { w: 56, h: 56 };
-    case "emoji": return { w: 72, h: 72 };
+    // Reserve 2x slot so the icon-size slider can grow icons up to 1.9x
+    // without overlapping neighbours. Rendered icon uses declared size;
+    // the extra reserved space is the icon's growth headroom.
+    case "icon": {
+      const s = (obj.properties?.size as number) ?? 120;
+      return { w: s * 2, h: s * 2 };
+    }
+    case "emoji": {
+      const s = (obj.properties?.size as number) ?? 140;
+      return { w: s * 2, h: s * 2 };
+    }
     case "label":
     case "text": return { w: 220, h: 48 };
     case "circle": {

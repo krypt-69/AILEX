@@ -24,7 +24,8 @@
     "@ailex/lesson-pipeline": "workspace:*",
     "@ailex/ai-generator": "workspace:*",
     "@ailex/design-system": "workspace:*",
-    "@ailex/layout": "workspace:*"
+    "@ailex/layout": "workspace:*",
+    "@ailex/asset-processor": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",

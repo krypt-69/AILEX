@@ -1,0 +1,69 @@
+{
+  "image": "Heart_circulation_diagram",
+  "expected": {
+    "left_ventricle": "red",
+    "right_ventricle": "blue",
+    "left_atrium": "yellow",
+    "right_atrium": "green"
+  },
+  "results": [
+    {
+      "call": 1,
+      "ms": 7818,
+      "answer": {
+        "left_ventricle": "red",
+        "right_ventricle": "blue",
+        "left_atrium": "yellow",
+        "right_atrium": "green"
+      },
+      "score": 4
+    },
+    {
+      "call": 2,
+      "ms": 13952,
+      "answer": {
+        "left_ventricle": "red",
+        "right_ventricle": "blue",
+        "left_atrium": "yellow",
+        "right_atrium": "green"
+      },
+      "score": 4
+    },
+    {
+      "call": 3,
+      "ms": 6148,
+      "answer": {
+        "left_ventricle": "red",
+        "right_ventricle": "blue",
+        "left_atrium": "yellow",
+        "right_atrium": "green"
+      },
+      "score": 4
+    },
+    {
+      "call": 4,
+      "ms": 11654,
+      "answer": {
+        "left_ventricle": "red",
+        "right_ventricle": "blue",
+        "left_atrium": "yellow",
+        "right_atrium": "green"
+      },
+      "score": 4
+    },
+    {
+      "call": 5,
+      "ms": 10163,
+      "answer": {
+        "left_ventricle": "red",
+        "right_ventricle": "blue",
+        "left_atrium": "yellow",
+        "right_atrium": "green"
+      },
+      "score": 4
+    }
+  ],
+  "verdict": "CAPABILITY CONFIRMED — model is stable and correct on this image",
+  "unanimous": true,
+  "avg": 4
+}

@@ -1,0 +1,11 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "elapsed_ms": 9919,
+  "predictions": {
+    "left_ventricle": 14,
+    "right_ventricle": 15,
+    "left_atrium": 11,
+    "right_atrium": 10
+  },
+  "raw": "{\n  \"left_ventricle\": 14,\n  \"right_ventricle\": 15,\n  \"left_atrium\": 11,\n  \"right_atrium\": 10\n}"
+}

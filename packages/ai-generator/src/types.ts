@@ -16,7 +16,15 @@ export type EventAction =
   | "move-left"
   | "sway"
   | "spin"
-  | "flow";
+  | "flow"
+  // Phase 1c: entrance variety
+  | "drop-in"
+  | "rise-up"
+  | "flip-in-x"
+  | "flip-in-y"
+  | "shake"
+  | "wobble"
+  | "burst";
 
 export interface GeneratedObject {
   id: string;
@@ -62,4 +70,5 @@ export interface GeneratorOptions {
   model?: string;
   max_attempts?: number;
   on_log?: (msg: string) => void;
+  visual_context?: string;
 }

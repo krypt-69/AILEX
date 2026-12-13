@@ -5,12 +5,31 @@ import type { ContractRenderer } from "./contract.js";
 import { buildSceneObject, redrawStrokeAtProgress } from "./sceneBuilder.js";
 import type { RawObjectDef } from "@ailex/timeline-engine";
 
+type IdleKind = "bob" | "drift" | "glow" | "rotate" | "flow-always" | "none";
+
+function hashPhase(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = ((h << 5) - h + id.charCodeAt(i)) | 0;
+  return (Math.abs(h) % 1000) / 1000 * Math.PI * 2;
+}
+
+function idleFor(type: string): IdleKind {
+  if (type === "icon") return "bob";
+  if (type === "emoji") return "bob";
+  if (type === "circle") return "glow";
+  if (type === "triangle") return "glow";
+  if (type === "arrow") return "flow-always";
+  return "none";
+}
+
 export class PixiAdapter implements RendererListener {
   private app: Application;
   private root: Container;
   private nodes = new Map<string, Container>();
   private cameraIds = new Set<string>();
-  private activeAction = new Map<string, string>(); // target → action
+  private animating = new Set<string>();
+  private activeAction = new Map<string, string>();
+  private iconScale = 1.0;
 
   constructor(app: Application, root: Container) {
     this.app = app;
@@ -21,10 +40,29 @@ export class PixiAdapter implements RendererListener {
     return renderer.subscribe(this);
   }
 
+  /** Adjust all icon/emoji scale uniformly. Layout reserved 2x slot, so
+   *  up to 1.9x fits without overlapping neighbours. */
+  setIconScale(factor: number): void {
+    this.iconScale = Math.max(0.6, Math.min(1.9, factor));
+    for (const node of this.nodes.values()) {
+      if (!this.isIconNode(node)) continue;
+      (node as any)._ailex_last_anim_scale = 1.0;
+      node.scale.set(this.iconScale, this.iconScale);
+    }
+  }
+
+  getIconScale(): number { return this.iconScale; }
+
+  private isIconNode(node: Container): boolean {
+    const t = (node as any)._ailex_object_type;
+    return t === "icon" || t === "emoji";
+  }
+
   buildScene(sections: Array<{ id?: string; objects?: RawObjectDef[] }>): void {
     for (const node of this.nodes.values()) node.destroy({ children: true });
     this.nodes.clear();
     this.cameraIds.clear();
+    this.animating.clear();
     this.activeAction.clear();
     this.root.removeChildren();
     const seen = new Set<string>();
@@ -43,11 +81,54 @@ export class PixiAdapter implements RendererListener {
         if (!node) continue;
         node.visible = false;
         node.scale.set(1, 1);
+        (node as any)._ailex_idle = idleFor(obj.type);
+        (node as any)._ailex_idle_phase = hashPhase(obj.id);
+        (node as any)._ailex_last_anim_scale = 1.0;
         this.nodes.set(obj.id, node);
         this.root.addChild(node);
       }
     }
-    console.log(`[PixiAdapter] built ${this.nodes.size} nodes from ${total} definitions (${this.cameraIds.size} camera(s))`);
+    console.log(`[PixiAdapter] built ${this.nodes.size} nodes from ${total} defs, idle assigned, iconScale=${this.iconScale}`);
+  }
+
+  /** Per-frame update for idle motion. Call from RAF loop. */
+  update(now: number): void {
+    for (const [id, node] of this.nodes) {
+      if (!node.visible) continue;
+      if (this.animating.has(id)) continue;
+      const idle = (node as any)._ailex_idle as IdleKind | undefined;
+      if (!idle || idle === "none") continue;
+      const home = (node as any)._ailex_home as { x: number; y: number } | null;
+      if (!home) continue;
+      const phase = (node as any)._ailex_idle_phase as number ?? 0;
+
+      if (idle === "bob") {
+        const dy = Math.sin(now * 1.6 + phase) * 4;
+        node.y = home.y + dy;
+        node.x = home.x;
+      } else if (idle === "drift") {
+        node.x = home.x + Math.sin(now * 0.4 + phase) * 10;
+        node.y = home.y + Math.cos(now * 0.55 + phase) * 8;
+      } else if (idle === "glow") {
+        node.alpha = 0.88 + 0.12 * Math.sin(now * 2.0 + phase);
+      } else if (idle === "rotate") {
+        node.rotation = now * 0.5;
+      } else if (idle === "flow-always") {
+        this.updateFlowDot(node, ((now * 0.35) + (phase / (Math.PI * 2))) % 1);
+      }
+    }
+  }
+
+  revealInitial(): void {
+    // Diagnostic helper: force-show everything so we can prove rendering
+    // works even when events haven't fired yet. Called once at startup.
+    let shown = 0;
+    for (const node of this.nodes.values()) {
+      node.visible = true;
+      node.alpha = 1;
+      shown++;
+    }
+    console.log(`[PixiAdapter] revealInitial: ${shown} nodes forced visible`);
   }
 
   onStateChange(change: StateChange): void {
@@ -57,33 +138,46 @@ export class PixiAdapter implements RendererListener {
 
     if (typeof p.visible === "boolean") {
       node.visible = p.visible;
-      if (!p.visible && change.reason === "reset") {
-        // Reset mask + scale + alpha for reuse
-        const mask = (node as any)._ailex_mask as Graphics | undefined;
-        const r = (node as any)._ailex_mask_radius as number | undefined;
-        if (mask && typeof r === "number") {
-          mask.clear();
-          mask.circle(0, 0, r);
-          mask.fill(0xffffff);
+      if (!p.visible) {
+        this.animating.delete(change.target);
+        if (change.reason === "reset") {
+          // Full reset of visual state
+          const mask = (node as any)._ailex_mask as Graphics | undefined;
+          const r = (node as any)._ailex_mask_radius as number | undefined;
+          if (mask && typeof r === "number") {
+            mask.clear();
+            mask.circle(0, 0, r);
+            mask.fill(0xffffff);
+          }
+          node.scale.set(this.isIconNode(node) ? this.iconScale : 1, this.isIconNode(node) ? this.iconScale : 1);
+          node.alpha = 1;
+          node.rotation = 0;
+          const home = (node as any)._ailex_home as { x: number; y: number } | null;
+          if (home) node.position.set(home.x, home.y);
+          if ((node as any)._ailex_path) redrawStrokeAtProgress(node, 1);
+          (node as any)._ailex_last_anim_scale = 1.0;
         }
-        node.scale.set(1, 1);
-        node.alpha = 1;
-        const home = (node as any)._ailex_home as { x: number; y: number } | null;
-        if (home) node.position.set(home.x, home.y);
-        // Restore full stroke
-        if ((node as any)._ailex_path) redrawStrokeAtProgress(node, 1);
       }
     }
 
-    if (typeof p.opacity === "number" && change.reason !== "animation_progress") {
-      node.alpha = p.opacity;
-    }
-    if (typeof p.x === "number" && typeof p.y === "number" && change.reason !== "animation_progress") {
-      node.position.set(p.x, p.y);
+    if (change.reason === "animation_progress") {
+      this.animating.add(change.target);
+    } else if (change.reason === "final") {
+      this.animating.delete(change.target);
     }
 
     if (typeof p._progress === "number") {
-      this.applyMotion(node, p._progress, change.action ?? this.activeAction.get(change.target) ?? "draw");
+      const action = change.action ?? this.activeAction.get(change.target) ?? "draw";
+      this.applyMotion(node, p._progress, action);
+    } else if (change.reason === "state") {
+      // Instant state change (show without animation)
+      if (typeof p.opacity === "number") node.alpha = p.opacity;
+      if (typeof p.x === "number" && typeof p.y === "number") node.position.set(p.x, p.y);
+      // Icons shown without motion should render at current slider scale
+      if (this.isIconNode(node)) {
+        node.scale.set(this.iconScale, this.iconScale);
+        (node as any)._ailex_last_anim_scale = 1.0;
+      }
     }
   }
 
@@ -93,13 +187,18 @@ export class PixiAdapter implements RendererListener {
     const home = (node as any)._ailex_home as { x: number; y: number } | null;
     const homeX = home?.x ?? 450;
     const homeY = home?.y ?? 300;
+    const iconMult = this.isIconNode(node) ? this.iconScale : 1.0;
+
+    const setScale = (s: number): void => {
+      node.scale.set(s * iconMult, s * iconMult);
+      (node as any)._ailex_last_anim_scale = s;
+    };
 
     if (action === "pulse") {
-      // Emphasis: two full alpha+scale oscillations
       const wave = 0.5 + 0.5 * Math.cos(t * Math.PI * 4);
       node.alpha = 0.45 + 0.55 * wave;
       const s = 0.92 + 0.18 * wave;
-      node.scale.set(s, s);
+      setScale(s);
       return;
     }
 
@@ -113,7 +212,6 @@ export class PixiAdapter implements RendererListener {
     }
 
     if (action === "move-right") {
-      // Enters from left of home, settles at home
       const from_x = homeX - 260;
       const eased = 1 - Math.pow(1 - t, 3);
       node.x = from_x + (homeX - from_x) * eased;
@@ -123,7 +221,6 @@ export class PixiAdapter implements RendererListener {
     }
 
     if (action === "move-left") {
-      // Enters from right of home
       const from_x = homeX + 260;
       const eased = 1 - Math.pow(1 - t, 3);
       node.x = from_x + (homeX - from_x) * eased;
@@ -134,125 +231,151 @@ export class PixiAdapter implements RendererListener {
 
     if (action === "bounce") {
       const eased = 1 - Math.pow(1 - t, 3);
-      const overshoot = t > 0.72
-        ? Math.sin((t - 0.72) * Math.PI * 6) * 0.08 * (1 - t)
-        : 0;
-      const s = Math.max(0.01, eased + overshoot);
-      node.scale.set(s, s);
+      const overshoot = t > 0.72 ? Math.sin((t - 0.72) * Math.PI * 6) * 0.08 * (1 - t) : 0;
+      setScale(Math.max(0.01, eased + overshoot));
       node.alpha = Math.min(1, t * 4);
       return;
     }
 
     if (action === "fade-in") {
       node.alpha = t;
+      // Text reveals feel more natural with a small upward slide
+      const objType = (node as any)._ailex_object_type;
+      if (objType === "text" || objType === "label") {
+        if (home) {
+          node.y = home.y + (1 - t) * 24;
+          node.x = home.x;
+        }
+      }
       return;
     }
 
     if (action === "zoom-in") {
-      // Grow from tiny to full, with a small overshoot peak
       const peak = 0.7;
       let s: number;
       if (t < peak) {
-        const sub = t / peak;
-        s = 0.15 + 1.0 * (1 - Math.pow(1 - sub, 2));
+        s = 0.15 + 1.0 * (1 - Math.pow(1 - t / peak, 2));
       } else {
-        const sub = (t - peak) / (1 - peak);
-        s = 1.15 - 0.15 * sub;
+        s = 1.15 - 0.15 * ((t - peak) / (1 - peak));
       }
-      node.scale.set(s, s);
+      setScale(s);
       node.alpha = Math.min(1, t * 3);
       return;
     }
 
     if (action === "zoom-out") {
-      // Start oversized, settle to home
       const eased = 1 - Math.pow(1 - t, 3);
-      const s = 1.6 - 0.6 * eased;
-      node.scale.set(s, s);
+      setScale(1.6 - 0.6 * eased);
       node.alpha = Math.min(1, t * 4);
       return;
     }
 
     if (action === "sway") {
-      // Gentle horizontal sine wave, two full cycles
-      const home = (node as any)._ailex_home as { x: number; y: number } | null;
-      if (home) {
-        const offset = Math.sin(t * Math.PI * 4) * 24;
-        node.x = home.x + offset;
-        node.y = home.y;
-      }
+      if (home) { node.x = home.x + Math.sin(t * Math.PI * 4) * 24; node.y = home.y; }
       node.alpha = Math.min(1, t * 4);
       return;
     }
 
     if (action === "spin") {
-      // One full rotation
       node.rotation = t * Math.PI * 2;
       return;
     }
 
+    // ---- NEW Phase 1c motions ----
+    if (action === "drop-in") {
+      const eased = 1 - Math.pow(1 - Math.min(1, t / 0.7), 3);
+      const bounce = t > 0.7 ? Math.sin((t - 0.7) * Math.PI * 4) * 18 * (1 - t) : 0;
+      node.y = homeY - 240 + 240 * eased + bounce;
+      node.x = homeX;
+      node.alpha = Math.min(1, t * 5);
+      return;
+    }
+
+    if (action === "rise-up") {
+      const eased = 1 - Math.pow(1 - Math.min(1, t / 0.7), 3);
+      const overshoot = t > 0.7 ? Math.sin((t - 0.7) * Math.PI * 3) * 12 * (1 - t) : 0;
+      node.y = homeY + 240 - 240 * eased - overshoot;
+      node.x = homeX;
+      node.alpha = Math.min(1, t * 5);
+      return;
+    }
+
+    if (action === "flip-in-x") {
+      const eased = 1 - Math.pow(1 - Math.min(1, t / 0.6), 2);
+      node.scale.x = eased * iconMult;
+      node.scale.y = 1 * iconMult;
+      (node as any)._ailex_last_anim_scale = 1.0;
+      node.alpha = Math.min(1, t * 4);
+      return;
+    }
+
+    if (action === "flip-in-y") {
+      const eased = 1 - Math.pow(1 - Math.min(1, t / 0.6), 2);
+      node.scale.x = 1 * iconMult;
+      node.scale.y = eased * iconMult;
+      (node as any)._ailex_last_anim_scale = 1.0;
+      node.alpha = Math.min(1, t * 4);
+      return;
+    }
+
+    if (action === "shake") {
+      const decay = 1 - t;
+      node.x = homeX + Math.sin(t * Math.PI * 8) * 12 * decay;
+      node.y = homeY;
+      node.alpha = 1;
+      return;
+    }
+
+    if (action === "wobble") {
+      const decay = 1 - t;
+      node.rotation = Math.sin(t * Math.PI * 6) * 0.32 * decay;
+      node.alpha = Math.min(1, t * 4);
+      return;
+    }
+
+    if (action === "burst") {
+      let s: number;
+      if (t < 0.4) s = 1 + (t / 0.4) * 0.6;
+      else s = 1.6 - ((t - 0.4) / 0.6) * 0.6;
+      setScale(s);
+      node.alpha = 1;
+      return;
+    }
+
     if (action === "flow") {
-      // Arrow: draw the full path, then overlay a traveling pulse along it
       if (draw_kind === "stroke" && (node as any)._ailex_is_arrow) {
         redrawStrokeAtProgress(node, 1);
         this.updateFlowDot(node, t);
         return;
       }
-      // Fallback for non-arrows: behave like draw
-      if (draw_kind === "stroke") {
-        redrawStrokeAtProgress(node, t);
-      } else if (draw_kind === "mask") {
+      if (draw_kind === "stroke") redrawStrokeAtProgress(node, t);
+      else if (draw_kind === "mask") {
         const mask = (node as any)._ailex_mask as Graphics | undefined;
         const r = (node as any)._ailex_mask_radius as number | undefined;
-        if (mask && typeof r === "number") {
-          mask.clear();
-          mask.circle(0, 0, r * t);
-          mask.fill(0xffffff);
-        }
-      } else {
-        node.scale.set(t, t);
-      }
+        if (mask && typeof r === "number") { mask.clear(); mask.circle(0, 0, r * t); mask.fill(0xffffff); }
+      } else setScale(t);
       return;
     }
 
-    // action === "draw" (default)
-    if (draw_kind === "stroke") {
-      redrawStrokeAtProgress(node, t);
-    } else if (draw_kind === "mask") {
+    // default: draw
+    if (draw_kind === "stroke") redrawStrokeAtProgress(node, t);
+    else if (draw_kind === "mask") {
       const mask = (node as any)._ailex_mask as Graphics | undefined;
       const r = (node as any)._ailex_mask_radius as number | undefined;
-      if (mask && typeof r === "number") {
-        mask.clear();
-        mask.circle(0, 0, r * t);
-        mask.fill(0xffffff);
-      }
-    } else {
-      node.scale.set(t, t);
-    }
+      if (mask && typeof r === "number") { mask.clear(); mask.circle(0, 0, r * t); mask.fill(0xffffff); }
+    } else setScale(t);
   }
 
-  /**
-   * Draw a small "pulse dot" traveling along the arrow path.
-   * Called only for arrows with action="flow". The dot is a Graphics child
-   * marked __ailex_flow_dot so it can be recreated/reused efficiently.
-   */
   private updateFlowDot(node: Container, progress: number): void {
     const pts = (node as any)._ailex_path as number[][] | undefined;
     const color = (node as any)._ailex_path_color as string | undefined;
     if (!pts || pts.length < 2 || !color) return;
-
-    // Compute total length
     let total = 0;
-    for (let i = 1; i < pts.length; i++) {
-      total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    }
+    for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
     if (total <= 0) return;
     const targetLen = total * progress;
-
-    // Walk path to find dot position
     let walked = 0;
-    let dotX = pts[0][0];
-    let dotY = pts[0][1];
+    let dotX = pts[0][0], dotY = pts[0][1];
     for (let i = 1; i < pts.length; i++) {
       const seg = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
       if (walked + seg >= targetLen) {
@@ -263,15 +386,12 @@ export class PixiAdapter implements RendererListener {
       }
       walked += seg;
     }
-
-    // Find or create dot
     let dot = (node as any).__ailex_flow_dot as Graphics | undefined;
     if (!dot) {
       dot = new Graphics();
       (node as any).__ailex_flow_dot = dot;
       node.addChild(dot);
     }
-    // Trailing fades with time so pulse visibly moves
     dot.clear();
     dot.circle(dotX, dotY, 8);
     dot.fill({ color, alpha: 0.95 });
@@ -283,5 +403,6 @@ export class PixiAdapter implements RendererListener {
 
   onAnimationStart(started: AnimationStarted): void {
     this.activeAction.set(started.target, started.action);
+    this.animating.add(started.target);
   }
 }

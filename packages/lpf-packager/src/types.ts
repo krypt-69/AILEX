@@ -2,10 +2,17 @@ import type { RawWord, Segment } from "@ailex/timeline-normalizer";
 
 export type EventKind = "state" | "instant" | "duration" | "transition";
 
+export interface PhraseTrigger {
+  phrase: string;
+  preceding_phrase?: string;
+  occurrence?: number;
+}
+
 export type Trigger =
   | { at_s: number }
   | { word: string; occurrence: number; anchor: "start" | "end" }
-  | { segment: number; anchor: "start" | "end" };
+  | { segment: number; anchor: "start" | "end" }
+  | PhraseTrigger;
 
 export type DurationSpec =
   | { seconds: number }
@@ -38,11 +45,31 @@ export interface RawSceneObject {
   };
 }
 
-export interface RawScene {
+export interface RawImageSceneComponent {
+  id: string;
+  name: string;
+  geometries: Array<
+    | { kind: "svg_path"; d: string; transform?: string; fillRule?: "nonzero" | "evenodd" }
+    | { kind: "bbox"; box: [number, number, number, number] }
+  >;
+  bbox: [number, number, number, number];
+}
+
+export interface RawImageScene {
+  kind: "image_overlay";
+  asset_id: string;
+  image_url: string;
+  viewBox: [number, number, number, number];
+  components: RawImageSceneComponent[];
+}
+
+export interface RawNvlScene {
   nvl_version: string;
   objects: RawSceneObject[];
   timeline: unknown[];
 }
+
+export type RawScene = RawNvlScene | RawImageScene;
 
 export interface RawSection {
   id: string;

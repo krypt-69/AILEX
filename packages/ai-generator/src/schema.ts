@@ -6,7 +6,11 @@ const ALLOWED_TYPES = new Set([
 ]);
 
 const ALLOWED_STATE_ACTIONS = new Set(["show"]);
-const ALLOWED_DURATION_ACTIONS = new Set(["draw", "pulse", "slide-in", "bounce", "fade-in", "zoom-in", "zoom-out", "move-right", "move-left", "sway", "spin", "flow"]);
+const ALLOWED_DURATION_ACTIONS = new Set(["draw", "pulse", "slide-in", "bounce", "fade-in", "zoom-in", "zoom-out", "move-right", "move-left", "sway", "spin", "flow", "drop-in", "rise-up", "flip-in-x", "flip-in-y", "shake", "wobble", "burst"]);
+
+function tokenize(text: string): string[] {
+  return text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+}
 
 export function validatePlan(p: unknown): string[] {
   const errors: string[] = [];
@@ -71,6 +75,11 @@ function validateSection(sec: unknown, i: number): string[] {
     if (o && typeof o === "object" && "id" in o) ids.add((o as any).id);
   });
 
+  // Tokenize narration once so per-event trigger checks are cheap
+  const narration_tokens = new Set(
+    typeof s.narration === "string" ? tokenize(s.narration) : [],
+  );
+
   s.events.forEach((ev, j) => {
     if (!ev || typeof ev !== "object") {
       errors.push(`${pre}.events[${j}]: not an object`);
@@ -88,6 +97,25 @@ function validateSection(sec: unknown, i: number): string[] {
       errors.push(`${pre}.events[${j}].trigger: object required`);
     } else if (typeof e.trigger.word !== "string") {
       errors.push(`${pre}.events[${j}].trigger.word: string required`);
+    } else if (e.trigger.word.trim().length === 0) {
+      errors.push(`${pre}.events[${j}].trigger.word: empty string not allowed`);
+    } else {
+      // CRITICAL: the trigger word must appear as a token in the narration.
+      // Otherwise the packager will fail downstream and the TTS/STT money is wasted.
+      const trigger_tokens = tokenize(e.trigger.word);
+      if (trigger_tokens.length === 0) {
+        errors.push(`${pre}.events[${j}].trigger.word: "${e.trigger.word}" has no alphanumeric tokens`);
+      } else {
+        const first = trigger_tokens[0];
+        if (!narration_tokens.has(first)) {
+          // Give the AI a few nearby tokens from narration to help it repair
+          const sample = Array.from(narration_tokens).slice(0, 8).join(", ");
+          errors.push(
+            `${pre}.events[${j}].trigger.word "${e.trigger.word}": token "${first}" does not appear in narration. ` +
+            `Narration tokens (sample): ${sample}`
+          );
+        }
+      }
     }
 
     if (e.kind === "state") {

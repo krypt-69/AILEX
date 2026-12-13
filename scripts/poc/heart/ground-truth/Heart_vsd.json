@@ -1,0 +1,28 @@
+{
+  "asset_id": "69cafeb39f0b8502a774cb7b7448bc0ffeefe136",
+  "asset_filename": "Heart_vsd.svg",
+  "verified_by": "auto",
+  "notes": "AUTO-GUESSED by quadrant heuristic. User pressed Enter on all prompts — no human verification occurred.",
+  "structures": {
+    "left_ventricle": {
+      "badge_numbers": [
+        7
+      ]
+    },
+    "right_ventricle": {
+      "badge_numbers": [
+        3
+      ]
+    },
+    "left_atrium": {
+      "badge_numbers": [
+        9
+      ]
+    },
+    "right_atrium": {
+      "badge_numbers": [
+        16
+      ]
+    }
+  }
+}

@@ -41,6 +41,7 @@ export function buildSceneObject(obj: RawObjectDef): Container | null {
   c.label = obj.id;
   if (obj.position) c.position.set(obj.position.x, obj.position.y);
   (c as any)._ailex_home = obj.position ? { x: obj.position.x, y: obj.position.y } : null;
+  (c as any)._ailex_object_type = obj.type;
 
   const props = obj.properties ?? {};
   const geom = obj.geometry ?? {};
@@ -88,10 +89,10 @@ export function buildSceneObject(obj: RawObjectDef): Container | null {
       fill: textColor,
       fontSize: (props.fontSize as number) ?? 28,
       fontFamily: theme.typography.fontFamily,
-      fontWeight: "600",
+      fontWeight: (((props.fontWeight as string) ?? "600") as any),
       align: "center",
       wordWrap: true,
-      wordWrapWidth: 260,
+      wordWrapWidth: (props.wordWrapWidth as number) ?? 760,
     });
     const t = new Text({ text: (geom.text as string) ?? "", style });
     t.anchor.set(0.5, 0.5);
@@ -99,7 +100,7 @@ export function buildSceneObject(obj: RawObjectDef): Container | null {
     (c as any)._ailex_draw_kind = "scale";
   } else if (obj.type === "icon") {
     const name = (geom.name as string) ?? DEFAULT_ICON;
-    const size = (props.size as number) ?? 96;
+    const size = (props.size as number) ?? 120;
     const color = (props.stroke as string) ?? theme.palette.primary;
     const svgName = name in ICON_PATHS ? name : DEFAULT_ICON;
     const svg = svgForIcon(svgName, size, color);
@@ -113,10 +114,27 @@ export function buildSceneObject(obj: RawObjectDef): Container | null {
     }
     g.pivot.set(size / 2, size / 2);
     c.addChild(g);
+
+    // Persistent label below the icon — always visible when icon is visible
+    const labelText = (props.label as string) ?? svgName;
+    const labelStyle = new TextStyle({
+      fill: theme.palette.text,
+      fontSize: 18,
+      fontFamily: theme.typography.fontFamily,
+      fontWeight: "600",
+      align: "center",
+    });
+    const label = new Text({ text: labelText, style: labelStyle });
+    label.anchor.set(0.5, 0);
+    label.position.set(0, size / 2 + 10);
+    c.addChild(label);
+    (c as any)._ailex_has_label = true;
+    (c as any)._ailex_label_text = labelText;
+
     (c as any)._ailex_draw_kind = "scale";
   } else if (obj.type === "emoji") {
     const char = (geom.char as string) ?? "❓";
-    const size = (props.size as number) ?? 120;
+    const size = (props.size as number) ?? 140;
     const style = new TextStyle({
       fill: theme.palette.text,
       fontSize: size,
@@ -126,6 +144,22 @@ export function buildSceneObject(obj: RawObjectDef): Container | null {
     const t = new Text({ text: char, style });
     t.anchor.set(0.5, 0.5);
     c.addChild(t);
+
+    const labelText = (props.label as string) ?? "";
+    if (labelText) {
+      const labelStyle = new TextStyle({
+        fill: theme.palette.text,
+        fontSize: 18,
+        fontFamily: theme.typography.fontFamily,
+        fontWeight: "600",
+        align: "center",
+      });
+      const label = new Text({ text: labelText, style: labelStyle });
+      label.anchor.set(0.5, 0);
+      label.position.set(0, size / 2 + 10);
+      c.addChild(label);
+    }
+
     (c as any)._ailex_draw_kind = "scale";
   } else if (obj.type === "circle") {
     const g = new Graphics();
@@ -151,10 +185,7 @@ export function buildSceneObject(obj: RawObjectDef): Container | null {
 }
 
 /** Redraw a line/arrow progressively, tracing from start to `progress` of total length. */
-export function redrawStrokeAtProgress(
-  container: Container,
-  progress: number,
-): void {
+export function redrawStrokeAtProgress(container: Container, progress: number): void {
   const pts = (container as any)._ailex_path as number[][] | undefined;
   const color = (container as any)._ailex_path_color as string | undefined;
   const sw = (container as any)._ailex_path_width as number | undefined;

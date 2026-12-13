@@ -1,0 +1,4 @@
+{
+  "error": "all models failed. qwen/qwen3.8-27b: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m8pnw18zecwv7f52qattps8f` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 6596, Requested 2338. Please try again in 16.577142857s. Need more tokens? Upgrade to Dev Tier today at h | meta-llama/llama-4-scout-17b-16e-instruct: HTTP 404: {\"error\":{\"message\":\"The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found\"}}\n | meta-llama/llama-4-maverick-17b-128e-instruct: HTTP 404: {\"error\":{\"message\":\"The model `meta-llama/llama-4-maverick-17b-128e-instruct` does not exist or you do not have access to it.\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found\"}}\n",
+  "model": "none"
+}

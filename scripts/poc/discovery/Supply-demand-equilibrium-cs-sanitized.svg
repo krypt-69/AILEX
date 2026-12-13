@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   version="1.0"
+   width="217"
+   height="217"
+   id="svg2"
+   sodipodi:docname="Offre-demande-equilibre-cs.svg"
+   inkscape:version="1.1.2 (b8e25be833, 2022-02-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview30"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     showgrid="false"
+     inkscape:zoom="3.875576"
+     inkscape:cx="108.5"
+     inkscape:cy="108.37099"
+     inkscape:window-width="1920"
+     inkscape:window-height="1027"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg2" />
+  <defs
+     id="defs4" />
+  <g
+     id="layer1">
+    <path
+       d="M 19.069451,5.8202819 L 19.069451,195.15731 L 210.26577,195.15731"
+       style="fill: none; fill-rule: evenodd; stroke: black; stroke-width: 2.01751; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 4; stroke-dasharray: none; stroke-opacity: 1;"
+       id="path1872" />
+    <path
+       d="M 15.824247,8.1946832 L 19.077655,2.5596133 L 22.403324,8.1973148 L 15.824247,8.1946832 z "
+       style="fill: black; fill-rule: evenodd; stroke: black; stroke-width: 0.485183px; stroke-linecap: butt; stroke-linejoin: miter; stroke-opacity: 1;"
+       id="path1874" />
+    <path
+       d="M 207.71788,191.33304 L 214.65918,195.3406 L 207.71465,199.43717 L 207.71788,191.33304 z "
+       style="fill: black; fill-rule: evenodd; stroke: black; stroke-width: 0.597648px; stroke-linecap: butt; stroke-linejoin: miter; stroke-opacity: 1;"
+       id="path1876" />
+    <path
+       d="M 18.925691,183.70888 C 86.226295,146.55826 152.29525,107.2376 190.18987,18.27644"
+       style="fill: none; fill-rule: evenodd; stroke: rgb(0, 20, 255); stroke-width: 1.68358; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 4; stroke-dasharray: none; stroke-opacity: 1;"
+       id="path6348" />
+    <text
+       x="-21.3951"
+       y="13.7796"
+       transform="rotate(-90)"
+       style="font-style:normal;font-weight:normal;font-size:12.4282px;font-family:'Bitstream Vera Sans';text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       id="text9924"
+       xml:space="preserve"><tspan
+         x="-21.3951"
+         y="13.7796"
+         id="tspan9926">Cena</tspan></text>
+    <text
+       x="179.24371"
+       y="208.681"
+       style="font-style:normal;font-weight:normal;font-size:12.4282px;font-family:'Bitstream Vera Sans';text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       id="text9928"
+       xml:space="preserve"><tspan
+         x="179.24371"
+         y="208.681"
+         id="tspan9930">Množství</tspan></text>
+    <path
+       d="M 31.070085,12.281143 C 66.997697,96.906323 119.20178,142.99552 201.58209,174.34912"
+       style="fill: none; fill-rule: evenodd; stroke: red; stroke-width: 1.68402; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 4; stroke-dasharray: none; stroke-opacity: 1;"
+       id="path16411" />
+    <text
+       x="44.2183"
+       y="169.228"
+       transform="rotate(-60.544063)"
+       style="font-style:normal;font-weight:normal;font-size:12.4282px;font-family:'Bitstream Vera Sans';text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       id="text16433"
+       xml:space="preserve"><tspan
+         x="44.2183"
+         y="169.228"
+         style="font-weight:normal"
+         id="tspan16435">Nabídka</tspan></text>
+    <path
+       d="M 111.48461,124.42683 L 19.325386,124.42683"
+       style="fill: none; fill-rule: evenodd; stroke: black; stroke-width: 1.2; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 4; stroke-dasharray: 3.6, 3.6; stroke-dashoffset: 0pt; stroke-opacity: 1;"
+       id="path16461" />
+    <text
+       x="113.583"
+       y="207.861"
+       style="font-size: 12.4282px; font-style: normal; font-weight: normal; text-align: center; text-anchor: middle; fill: black; fill-opacity: 1; stroke: none; stroke-width: 1px; stroke-linecap: butt; stroke-linejoin: miter; stroke-opacity: 1; font-family: Bitstream Vera Sans;"
+       id="text18275"
+       xml:space="preserve"><tspan
+         x="113.583"
+         y="207.861"
+         style="font-weight: bold;"
+         id="tspan18277">Q*</tspan><tspan
+         x="113.583"
+         y="223.396"
+         style="font-weight: bold;"
+         id="tspan18279" /></text>
+    <text
+       x="9.66824"
+       y="128.229"
+       style="font-size: 12.4282px; font-style: normal; font-weight: normal; text-align: center; text-anchor: middle; fill: black; fill-opacity: 1; stroke: none; stroke-width: 1px; stroke-linecap: butt; stroke-linejoin: miter; stroke-opacity: 1; font-family: Bitstream Vera Sans;"
+       id="text18285"
+       xml:space="preserve"><tspan
+         x="9.66824"
+         y="128.229"
+         style="font-weight: bold;"
+         id="tspan18287">P*</tspan><tspan
+         x="9.66824"
+         y="143.764"
+         style="font-weight: bold;"
+         id="tspan18289" /></text>
+    <path
+       d="M 111.1965,193.95022 L 111.1965,124.29824"
+       style="fill: none; fill-rule: evenodd; stroke: black; stroke-width: 1.2; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 4; stroke-dasharray: 3.6, 3.6; stroke-dashoffset: 0pt; stroke-opacity: 1;"
+       id="path21996" />
+    <path
+       d="M 123.52189 109.55471 A 4.8229804 4.8229804 0 1 1  113.87593,109.55471 A 4.8229804 4.8229804 0 1 1  123.52189 109.55471 z"
+       transform="matrix(0.666667, 0, 0, 0.666667, 32.391, 51.4642)"
+       style="opacity: 1; fill: purple; fill-opacity: 1; fill-rule: evenodd; stroke: none; stroke-width: 1.4; stroke-miterlimit: 4; stroke-dasharray: none; stroke-dashoffset: 0pt; stroke-opacity: 1;"
+       id="path21102" />
+    <text
+       x="65.971703"
+       y="-23.77"
+       transform="rotate(59.29647)"
+       style="font-style:normal;font-weight:normal;font-size:12.4282px;font-family:'Bitstream Vera Sans';text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       id="text21998"
+       xml:space="preserve"><tspan
+         x="65.971703"
+         y="-23.77"
+         style="font-weight:normal"
+         id="tspan22000">Poptávka</tspan></text>
+    <text
+       x="177.64577"
+       y="109.92264"
+       style="font-style:normal;font-weight:normal;font-size:12.4282px;font-family:'Bitstream Vera Sans';text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       id="text22002"
+       xml:space="preserve"><tspan
+         sodipodi:role="line"
+         id="tspan4250"
+         x="177.64577"
+         y="109.92264"><tspan
+           x="177.64577"
+           y="109.92264"
+           style="font-weight:normal"
+           id="tspan22004">Rovnovážný</tspan></tspan><tspan
+         sodipodi:role="line"
+         id="tspan4252"
+         x="177.64577"
+         y="125.45789">bod</tspan></text>
+    <path
+       d="M 147.4991,111.83611 C 120.80365,129.49825 144.26328,104.01623 115.94993,123.70076"
+       style="fill: none; fill-rule: evenodd; stroke: black; stroke-width: 1px; stroke-linecap: butt; stroke-linejoin: miter; stroke-opacity: 1;"
+       id="path22006" />
+  </g>
+<rect x="0" y="0" width="217" height="217" fill="white"/><path d="M19.069451 5.8202819L19.069451 195.15731 210.26577 195.15731" fill="hsl(0,75%,45%)" fill-opacity="0.35" stroke="hsl(0,75%,45%)" stroke-width="1" fill-rule="nonzero"/><circle cx="114.6676105" cy="100.48879595" r="12" fill="black"/><text x="114.6676105" y="104.68879595" font-size="14" font-family="sans-serif" font-weight="700" fill="white" text-anchor="middle">1</text><path d="M18.925691 183.70888C86.226295 146.55826 152.29525 107.2376 190.18987 18.27644" fill="hsl(60,75%,45%)" fill-opacity="0.35" stroke="hsl(60,75%,45%)" stroke-width="1" fill-rule="nonzero"/><circle cx="104.5577805" cy="100.99266" r="12" fill="black"/><text x="104.5577805" y="105.19266" font-size="14" font-family="sans-serif" font-weight="700" fill="white" text-anchor="middle">2</text><path d="M31.070085 12.281143C66.997697 96.906323 119.20178 142.99552 201.58209 174.34912" fill="hsl(120,75%,45%)" fill-opacity="0.35" stroke="hsl(120,75%,45%)" stroke-width="1" fill-rule="nonzero"/><circle cx="116.3260875" cy="93.3151315" r="12" fill="black"/><text x="116.3260875" y="97.51513150000001" font-size="14" font-family="sans-serif" font-weight="700" fill="white" text-anchor="middle">3</text><path d="M114.73896784063001 124.50070985157001A3.2153218743267997 3.2153218743267997 0 1 1 108.30832462531001 124.50070985157001 3.2153218743267997 3.2153218743267997 0 1 1 114.73896784063001 124.50070985157001z" fill="hsl(180,75%,45%)" fill-opacity="0.35" stroke="hsl(180,75%,45%)" stroke-width="1" fill-rule="nonzero"/><circle cx="57.369483920315005" cy="62.750354925785004" r="12" fill="black"/><text x="57.369483920315005" y="66.950354925785" font-size="14" font-family="sans-serif" font-weight="700" fill="white" text-anchor="middle">4</text><path d="M147.4991 111.83611C120.80365 129.49825 144.26328 104.01623 115.94993 123.70076" fill="hsl(240,75%,45%)" fill-opacity="0.35" stroke="hsl(240,75%,45%)" stroke-width="1" fill-rule="nonzero"/><circle cx="131.724515" cy="116.75724" r="12" fill="black"/><text x="131.724515" y="120.95724" font-size="14" font-family="sans-serif" font-weight="700" fill="white" text-anchor="middle">5</text><path d="M207.71788 191.33304L214.65918 195.3406 207.71465 199.43717 207.71788 191.33304z" fill="hsl(300,75%,45%)" fill-opacity="0.35" stroke="hsl(300,75%,45%)" stroke-width="1" fill-rule="nonzero"/><circle cx="211.186915" cy="195.385105" r="12" fill="black"/><text x="211.186915" y="199.585105" font-size="14" font-family="sans-serif" font-weight="700" fill="white" text-anchor="middle">6</text></svg>

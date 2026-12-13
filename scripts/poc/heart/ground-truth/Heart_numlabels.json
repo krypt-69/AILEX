@@ -1,0 +1,28 @@
+{
+  "asset_id": "3f25daf3fb5443c31d092661e3f30c4db21554e8",
+  "asset_filename": "Heart_numlabels.svg",
+  "verified_by": "auto",
+  "notes": "AUTO-GUESSED by quadrant heuristic. User pressed Enter on all prompts — no human verification occurred.",
+  "structures": {
+    "left_ventricle": {
+      "badge_numbers": [
+        7
+      ]
+    },
+    "right_ventricle": {
+      "badge_numbers": [
+        3
+      ]
+    },
+    "left_atrium": {
+      "badge_numbers": [
+        12
+      ]
+    },
+    "right_atrium": {
+      "badge_numbers": [
+        14
+      ]
+    }
+  }
+}

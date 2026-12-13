@@ -1,0 +1,16 @@
+{
+  "expected": {
+    "left_ventricle": "red",
+    "right_ventricle": "blue",
+    "left_atrium": "yellow",
+    "right_atrium": "green"
+  },
+  "qwen_answer": {
+    "left_ventricle": "green",
+    "right_ventricle": "blue",
+    "left_atrium": "yellow",
+    "right_atrium": "red"
+  },
+  "correct": 2,
+  "pass": false
+}

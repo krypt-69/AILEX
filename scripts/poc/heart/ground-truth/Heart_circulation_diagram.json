@@ -1,0 +1,28 @@
+{
+  "asset_id": "30672891105935db3d2eafab098d75e020b9bab9",
+  "asset_filename": "Heart_circulation_diagram.svg",
+  "verified_by": "auto",
+  "notes": "AUTO-GUESSED by quadrant heuristic. User pressed Enter on all prompts — no human verification occurred.",
+  "structures": {
+    "left_ventricle": {
+      "badge_numbers": [
+        13
+      ]
+    },
+    "right_ventricle": {
+      "badge_numbers": [
+        4
+      ]
+    },
+    "left_atrium": {
+      "badge_numbers": [
+        9
+      ]
+    },
+    "right_atrium": {
+      "badge_numbers": [
+        2
+      ]
+    }
+  }
+}

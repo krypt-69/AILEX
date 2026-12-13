@@ -1,0 +1,18 @@
+<svg width="325mm" height="94mm" version="1.1" viewBox="0 0 325 94" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <rect width="325" height="94" fill="#fff"/>
+ <path d="m297 77h26m-26-71h26" fill="none" stroke="#000" stroke-dasharray="3"/>
+ <g id="a" stroke="#000">
+  <path d="m6 77h76m-76-71l76 0m-5 0 0 71" stroke="#000"/>
+  <text x="37" y="92" font-family="Times" font-size="17px" font-style="italic" stroke="none">r<tspan x="85" y="46">r</tspan></text>
+  <rect x="28" y="72" width="25" height="10" fill="#fff"/>
+  <rect x="72" y="30" width="10" height="24" fill="#fff"/>
+
+  <circle cx="77" cy="77" r="1.5"/>
+  <circle cx="77" cy="6" r="1.5"/>
+ </g>
+ <use transform="translate(71)" xlink:href="#a"/>
+ <use transform="translate(142)" xlink:href="#a"/>
+ <use transform="translate(213)" xlink:href="#a"/>
+ <circle cx="6" cy="6" r="3" fill="#fff" stroke="#000"/>
+ <circle cx="6" cy="77" r="3" fill="#fff" stroke="#000"/>
+</svg>

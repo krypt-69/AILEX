@@ -30,14 +30,37 @@ export interface RawObjectDef {
   geometry?: Record<string, unknown>;
 }
 
+export interface ImageSceneGeometry {
+  kind: "svg_path" | "bbox";
+  d?: string;
+  transform?: string;
+  fillRule?: "nonzero" | "evenodd";
+  box?: [number, number, number, number];
+}
+
+export interface ImageSceneComponent {
+  id: string;
+  name: string;
+  geometries: ImageSceneGeometry[];
+  bbox: [number, number, number, number];
+}
+
+export interface ImageSceneDef {
+  kind: "image_overlay";
+  asset_id: string;
+  image_url: string;
+  viewBox: [number, number, number, number];
+  components: ImageSceneComponent[];
+}
+
 export interface SectionDef {
   id: string;
   start_s: number;
   end_s: number;
   initial_state: Record<string, Record<string, unknown>>;
-  /** Optional raw scene objects — lets the browser renderer build nodes
-   *  without re-deriving type/geometry from resolved state. */
   objects?: RawObjectDef[];
+  /** Present only for image_overlay scenes. NVL-based scenes leave this undefined. */
+  scene?: ImageSceneDef;
 }
 
 export interface LessonPackage {

@@ -288,6 +288,24 @@ test("at_s trigger (section-local) resolves correctly", () => {
 });
 
 
+test("word absent from STT AND script → fallback, no throw", () => {
+  // Reproduces the real failure: AI wrote a trigger for a word that appears
+  // nowhere. Before the fix, packager threw and killed the whole lesson.
+  const input = buildSingleSectionInput();
+  input.sections[0].events.push({
+    id: "phantom_event", kind: "state", action: "show", target: "t1",
+    trigger: { word: "only", occurrence: 1, anchor: "start" },
+    payload: { visible: true },
+  });
+  const pkg = packLesson(input);
+  const ev = pkg.events.find(e => e.id === "phantom_event");
+  if (!ev) throw new Error("phantom_event missing from packed lesson");
+  if (!(ev.at_s >= 0)) throw new Error(`fallback at_s must be >= 0, got ${ev.at_s}`);
+  if (!(ev.at_s < pkg.total_duration_s)) {
+    throw new Error(`fallback at_s must be < total, got ${ev.at_s} >= ${pkg.total_duration_s}`);
+  }
+});
+
 test("word not in STT but in script → proportional fallback (no throw)", () => {
   const input = buildSingleSectionInput();
   // Script mentions "unique" but STT didn't transcribe it (STT words are fixed).
@@ -334,30 +352,33 @@ test("acronym transcribed as letters → letters-as-words fallback", () => {
   }
 });
 
-test("word not found → throws with descriptive message", () => {
+test("word not found in STT or script → falls back gracefully", () => {
   const input = buildSingleSectionInput();
   input.sections[0].events[0].trigger = {
     word: "nonexistent", occurrence: 1, anchor: "start",
   };
-  assertThrows(
-    () => packLesson(input),
-    /word trigger not resolved/,
-    "missing word",
-  );
+  const pkg = packLesson(input);  // must not throw
+  const original_id = input.sections[0].events[0].id;
+  const ev = pkg.events.find(e => e.id === original_id);
+  if (!ev) throw new Error(`event ${original_id} missing from packed lesson`);
+  if (ev.at_s < 0 || ev.at_s >= pkg.total_duration_s) {
+    throw new Error(`fallback at_s ${ev.at_s} out of range [0, ${pkg.total_duration_s})`);
+  }
 });
 
-test("segment index out of range → throws", () => {
+test("segment index out of range → falls back gracefully", () => {
   const input = buildSingleSectionInput();
   input.sections[0].events.push({
-    id: "bad_seg", kind: "state", action: "show", target: "t1",
+    id: "bad_segment", kind: "state", action: "show", target: "t1",
     trigger: { segment: 99, anchor: "start" },
     payload: { visible: true },
   });
-  assertThrows(
-    () => packLesson(input),
-    /segment trigger out of range/,
-    "bad segment",
-  );
+  const pkg = packLesson(input);  // must not throw
+  const ev = pkg.events.find(e => e.id === "bad_segment");
+  if (!ev) throw new Error("bad_segment missing from packed lesson");
+  if (ev.at_s < 0 || ev.at_s >= pkg.total_duration_s) {
+    throw new Error(`fallback at_s ${ev.at_s} out of range [0, ${pkg.total_duration_s})`);
+  }
 });
 
 test("event target not in scene → throws", () => {

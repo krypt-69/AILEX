@@ -1,9 +1,10 @@
 import type {
   LessonPackage, ResolvedWord, ResolvedSegment, ResolvedEvent, SectionDef,
+  ImageSceneDef,
 } from "@ailex/timeline-engine";
 import { normalize } from "@ailex/timeline-normalizer";
 import type {
-  RawLessonInput, RawSection, RawEvent, DurationSpec,
+  RawLessonInput, RawSection, RawEvent, DurationSpec, RawNvlScene, RawImageScene,
 } from "./types.js";
 import { resolveTrigger, type TriggerContext } from "./triggers.js";
 import { resolveLayouts } from "@ailex/layout";
@@ -18,11 +19,21 @@ function validateRawEvent(ev: RawEvent): void {
   }
 }
 
-function buildInitialState(
-  section: RawSection,
-): Record<string, Record<string, unknown>> {
+function isImageScene(scene: any): scene is RawImageScene {
+  return scene && scene.kind === "image_overlay";
+}
+
+function buildInitialState(section: RawSection): Record<string, Record<string, unknown>> {
   const out: Record<string, Record<string, unknown>> = {};
-  for (const obj of section.scene.objects) {
+
+  if (isImageScene(section.scene)) {
+    for (const c of section.scene.components) {
+      out[c.id] = { opacity: 0, outline: 0, label_opacity: 0, pointer_progress: 0 };
+    }
+    return out;
+  }
+
+  for (const obj of (section.scene as RawNvlScene).objects) {
     if (obj.id in out) {
       throw new Error(`section ${section.id}: duplicate object id '${obj.id}'`);
     }
@@ -40,6 +51,7 @@ function resolveDuration(
   words: ReturnType<typeof normalize>["words"],
   segments: ReturnType<typeof normalize>["segments"],
   context: TriggerContext,
+  fallback_s: number | undefined,
 ): number {
   if ("seconds" in spec) {
     if (spec.seconds < 0) {
@@ -47,8 +59,8 @@ function resolveDuration(
     }
     return spec.seconds;
   }
-  const from = resolveTrigger(spec.from, words, segments, context);
-  const to = resolveTrigger(spec.to, words, segments, context);
+  const from = resolveTrigger(spec.from, words, segments, context, fallback_s);
+  const to = resolveTrigger(spec.to, words, segments, context, fallback_s !== undefined ? fallback_s + 1.0 : undefined);
   const d = to - from;
   if (d < 0) {
     throw new Error(
@@ -76,14 +88,16 @@ export function packLesson(input: RawLessonInput): LessonPackage {
 
     const norm = normalize(section.stt_words, section.stt_segments, section.text);
 
-    // Resolve any semantic layouts before building the initial state.
-    // Objects with layout hints get computed positions; objects without
-    // them keep their explicit position (or default center).
-    const laid_out_objects = resolveLayouts(section.scene.objects);
-    const resolved_section = {
-      ...section,
-      scene: { ...section.scene, objects: laid_out_objects },
-    };
+    const is_image = isImageScene(section.scene);
+    const laid_out_objects: any[] = is_image
+      ? []
+      : resolveLayouts((section.scene as RawNvlScene).objects);
+    const resolved_section: RawSection = is_image
+      ? section
+      : {
+          ...section,
+          scene: { ...(section.scene as RawNvlScene), objects: laid_out_objects },
+        };
     const initial_state = buildInitialState(resolved_section);
 
     const context: TriggerContext = {
@@ -91,16 +105,24 @@ export function packLesson(input: RawLessonInput): LessonPackage {
       audio_duration_s: section.audio_duration_s,
     };
 
-    for (const rawEvent of section.events) {
+    const events_total = section.events.length;
+    for (let ev_idx = 0; ev_idx < events_total; ev_idx++) {
+      const rawEvent = section.events[ev_idx];
       validateRawEvent(rawEvent);
       if (!(rawEvent.target in initial_state)) {
         throw new Error(
           `event ${rawEvent.id}: target '${rawEvent.target}' not in section ${section.id}'s scene`,
         );
       }
-      const at_s_local = resolveTrigger(rawEvent.trigger, norm.words, norm.segments, context);
+      const idx_frac = events_total > 1 ? ev_idx / (events_total - 1) : 0.5;
+      const fallback_s = section.audio_duration_s * (0.05 + idx_frac * 0.85);
+      // Region events (region_*) MUST resolve exactly. No proportional fallback —
+      // per design: "Never invent a visual event timestamp."
+      const is_region = rawEvent.action.startsWith("region_");
+      const strict_fallback = is_region ? undefined : fallback_s;
+      const at_s_local = resolveTrigger(rawEvent.trigger, norm.words, norm.segments, context, strict_fallback);
       const duration_s_local = rawEvent.duration
-        ? resolveDuration(rawEvent.duration, norm.words, norm.segments, context)
+        ? resolveDuration(rawEvent.duration, norm.words, norm.segments, context, strict_fallback)
         : null;
 
       all_events.push({
@@ -132,13 +154,31 @@ export function packLesson(input: RawLessonInput): LessonPackage {
       });
     }
 
-    sections.push({
+    const section_def: SectionDef = {
       id: section.id,
       start_s: round3(cumulative_offset),
       end_s: round3(cumulative_offset + section.audio_duration_s),
       initial_state,
       objects: laid_out_objects as any,
-    });
+    };
+
+    if (is_image) {
+      const scene = section.scene as RawImageScene;
+      section_def.scene = {
+        kind: "image_overlay",
+        asset_id: scene.asset_id,
+        image_url: scene.image_url,
+        viewBox: scene.viewBox,
+        components: scene.components.map(c => ({
+          id: c.id,
+          name: c.name,
+          bbox: c.bbox,
+          geometries: c.geometries,
+        })),
+      };
+    }
+
+    sections.push(section_def);
 
     chunks.push({
       chunk_index: chunks.length,
@@ -196,10 +236,6 @@ export function validatePackage(pkg: LessonPackage): string[] {
     );
   }
 
-  // Chunk durations are each rounded to 3 decimals; their float sum may be
-  // off by ~1e-3 from the cumulative total. Use 10ms tolerance (well below
-  // any audible gap) and round both sides before comparing to avoid the
-  // classic 0.0010000000000000009 floating-point artifact.
   const chunk_sum = pkg.audio.chunks.reduce((acc, c) => acc + c.duration_s, 0);
   const rounded_sum = Math.round(chunk_sum * 1000) / 1000;
   const rounded_total = Math.round(pkg.audio.duration_s * 1000) / 1000;
@@ -225,6 +261,65 @@ export function validatePackage(pkg: LessonPackage): string[] {
     }
     if ((ev.kind === "state" || ev.kind === "instant") && ev.duration_s !== null) {
       errors.push(`event ${ev.id}: kind ${ev.kind} must not have duration_s`);
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // Region event chaining validation
+  // For each (target, property) pair, events must form a chain:
+  //   first.from == initial_state
+  //   each subsequent.from == previous.to
+  //   no overlapping in-flight windows
+  // ─────────────────────────────────────────────────────────────
+  const by_chain = new Map<string, ResolvedEvent[]>();
+  for (const ev of pkg.events) {
+    if (!ev.action.startsWith("region_")) continue;
+    const prop = (ev.payload as any)?.property as string | undefined;
+    if (!prop) {
+      errors.push(`event ${ev.id}: region_* action requires payload.property (e.g. "opacity")`);
+      continue;
+    }
+    const key = `${ev.target}::${prop}`;
+    if (!by_chain.has(key)) by_chain.set(key, []);
+    by_chain.get(key)!.push(ev);
+  }
+
+  for (const [key, events] of by_chain) {
+    events.sort((a, b) => a.at_s - b.at_s);
+    const [target, prop] = key.split("::");
+
+    // First event's from must match initial state
+    const first = events[0];
+    const first_section = pkg.sections.find(
+      (s) => first.at_s >= s.start_s && first.at_s < s.end_s,
+    ) ?? last;
+    const init_val = first_section.initial_state[target]?.[prop];
+    const init_num = typeof init_val === "number" ? init_val : 0;
+    const first_from = (first.payload as any)?.from?.[prop];
+    if (typeof first_from === "number" && Math.abs(first_from - init_num) > 0.001) {
+      errors.push(
+        `event ${first.id}: from.${prop}=${first_from} but initial_state.${target}.${prop}=${init_num}`,
+      );
+    }
+
+    // Chaining + overlap
+    for (let i = 1; i < events.length; i++) {
+      const prev = events[i - 1];
+      const cur = events[i];
+      const prev_end = prev.at_s + (prev.duration_s ?? 0);
+      if (cur.at_s < prev_end - 0.001) {
+        errors.push(
+          `event ${cur.id}: overlaps previous ${prev.id} on ${key} (cur.at_s=${cur.at_s} < prev.end=${prev_end})`,
+        );
+      }
+      const prev_to = (prev.payload as any)?.to?.[prop];
+      const cur_from = (cur.payload as any)?.from?.[prop];
+      if (typeof prev_to === "number" && typeof cur_from === "number"
+          && Math.abs(prev_to - cur_from) > 0.001) {
+        errors.push(
+          `event ${cur.id}: from.${prop}=${cur_from} != previous ${prev.id}.to=${prev_to} on ${key}`,
+        );
+      }
     }
   }
 

@@ -1,0 +1,43 @@
+{
+  "per_structure": [
+    {
+      "structure": "left_ventricle",
+      "predicted": 14,
+      "expected": [
+        13
+      ],
+      "correct": false,
+      "note": "model said 14, truth is 13"
+    },
+    {
+      "structure": "right_ventricle",
+      "predicted": 15,
+      "expected": [
+        4
+      ],
+      "correct": false,
+      "note": "model said 15, truth is 4"
+    },
+    {
+      "structure": "left_atrium",
+      "predicted": 11,
+      "expected": [
+        9
+      ],
+      "correct": false,
+      "note": "model said 11, truth is 9"
+    },
+    {
+      "structure": "right_atrium",
+      "predicted": 10,
+      "expected": [
+        2
+      ],
+      "correct": false,
+      "note": "model said 10, truth is 2"
+    }
+  ],
+  "correct_count": 0,
+  "total": 4,
+  "pass": false
+}

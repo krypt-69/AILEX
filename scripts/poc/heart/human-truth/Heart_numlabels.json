@@ -1,0 +1,20 @@
+{
+  "asset_filename": "Heart_numlabels.svg",
+  "verified_by": "human-eye",
+  "verified_at": "2026-12-12T21:39:09.180Z",
+  "source_note": "Read from original Heart_numlabels SVG by user looking at the rendered PNG.",
+  "structures": {
+    "left_ventricle": {
+      "badge_numbers": []
+    },
+    "right_ventricle": {
+      "badge_numbers": []
+    },
+    "left_atrium": {
+      "badge_numbers": []
+    },
+    "right_atrium": {
+      "badge_numbers": []
+    }
+  }
+}

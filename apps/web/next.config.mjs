@@ -10,6 +10,7 @@ const nextConfig = {
     "@ailex/audio-clock",
     "@ailex/audio-player",
     "@ailex/lpf-packager",
+    "@ailex/asset-processor",
     "@ailex/ai-generator",
     "@ailex/lesson-pipeline",
     "@ailex/design-system",

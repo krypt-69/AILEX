@@ -14,8 +14,10 @@ interface LessonEntry {
 
 interface ProgressEvent {
   type: "start" | "progress" | "complete" | "error";
+  mode?: "image" | "text" | "auto";
   stage?: string;
   message?: string;
+  cause?: string;
   current?: number;
   total?: number;
   slug?: string;
@@ -37,8 +39,9 @@ export default function Home() {
   const [topic, setTopic] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [progress, setProgress] = useState<ProgressEvent[]>([]);
-  const [result, setResult] = useState<{ slug: string; title: string; duration_s: number } | null>(null);
+  const [result, setResult] = useState<{ slug: string; title: string; duration_s: number; mode?: "image" | "text" } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -95,7 +98,7 @@ export default function Home() {
           try {
             const ev: ProgressEvent = JSON.parse(line.slice(6));
             if (ev.type === "complete") {
-              setResult({ slug: ev.slug!, title: ev.title!, duration_s: ev.duration_s! });
+              setResult({ slug: ev.slug!, title: ev.title!, duration_s: ev.duration_s!, mode: ev.mode as any });
               setTopic("");
               fetchLessons();
             } else if (ev.type === "error") {
@@ -110,6 +113,26 @@ export default function Home() {
       setError((e as Error).message);
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleDelete(slug: string, title: string) {
+    if (!confirm(`Delete "${title}"?\n\nThis will remove the lesson files and (if no other lesson uses it) the source image.`)) {
+      return;
+    }
+    setDeletingSlug(slug);
+    try {
+      const r = await fetch(`/api/lessons/${slug}`, { method: "DELETE" });
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+        throw new Error(err.error || `HTTP ${r.status}`);
+      }
+      // Refresh the list
+      await fetchLessons();
+    } catch (e) {
+      alert(`Failed to delete: ${(e as Error).message}`);
+    } finally {
+      setDeletingSlug(null);
     }
   }
 
@@ -202,7 +225,21 @@ export default function Home() {
             display: "flex", alignItems: "center", justifyContent: "space-between",
           }}>
             <div>
-              <div style={{ fontWeight: 700, color: "#065f46" }}>✓ {result.title}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ fontWeight: 700, color: "#065f46" }}>✓ {result.title}</span>
+                {result.mode === "image" && (
+                  <span style={{
+                    fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 10,
+                    background: "#d1fae5", color: "#065f46",
+                  }}>IMAGE LESSON</span>
+                )}
+                {result.mode === "text" && (
+                  <span style={{
+                    fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 10,
+                    background: "#e0e7ff", color: "#3730a3",
+                  }}>TEXT ONLY</span>
+                )}
+              </div>
               <div style={{ fontSize: 13, color: "#047857", marginTop: 2 }}>
                 {result.duration_s.toFixed(1)}s · ready to watch
               </div>
@@ -223,6 +260,14 @@ export default function Home() {
             fontSize: 13, color: "#b91c1c",
           }}>
             <strong>Generation failed:</strong> {error}
+            {(error || "").toLowerCase().includes("unreachable") && (
+              <div style={{ marginTop: 8, fontSize: 12, color: "#7f1d1d" }}>
+                The AI service (Groq) could not be reached. This is usually a network
+                or DNS blip — try again in a few seconds. If it persists, check that
+                this machine can reach <code>api.groq.com</code> (try:{" "}
+                <code>curl https://api.groq.com/</code>).
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -249,7 +294,8 @@ export default function Home() {
           gap: 14,
         }}>
           {lessons.map((l) => (
-            <Link key={l.slug} href={`/lesson/${l.slug}`}
+            <div key={l.slug} style={{ position: "relative" }}>
+            <Link href={`/lesson/${l.slug}`}
               style={{
                 display: "block", padding: 18, background: "white", borderRadius: 12,
                 border: "1px solid #e2e8f0", textDecoration: "none", color: "inherit",
@@ -264,6 +310,37 @@ export default function Home() {
                 <span style={{ color: "#3b82f6", fontWeight: 600 }}>Watch →</span>
               </div>
             </Link>
+            <button
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleDelete(l.slug, l.title);
+              }}
+              disabled={deletingSlug === l.slug}
+              title={`Delete "${l.title}"`}
+              style={{
+                position: "absolute",
+                top: 10,
+                right: 10,
+                width: 28,
+                height: 28,
+                borderRadius: 14,
+                border: "none",
+                background: deletingSlug === l.slug ? "#cbd5e1" : "#fee2e2",
+                color: deletingSlug === l.slug ? "#64748b" : "#b91c1c",
+                fontSize: 16,
+                fontWeight: 700,
+                cursor: deletingSlug === l.slug ? "wait" : "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                lineHeight: 1,
+                padding: 0,
+              }}
+            >
+              {deletingSlug === l.slug ? "…" : "×"}
+            </button>
+            </div>
           ))}
         </div>
       )}

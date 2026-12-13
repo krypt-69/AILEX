@@ -1,0 +1,17 @@
+pass_count=1
+attempts=15
+vision_calls=5
+
+skip		Heart_numlabels.svg	no clean 4 chambers (need ≥40k area each)
+FAIL	1/4	Scheme_snail_anatomy-numbers.svg	
+skip		Surface_anatomy_of_the_heart.svg	unsupported geometry: <image>
+skip		Human_heart_scheme_Coraz_n_humano_esquema_.svg	no clean 4 chambers (need ≥40k area each)
+error		Insect_anatomy_diagram.svg	convert exit 1
+PASS	4/4	Diagram_of_the_human_heart_multilingual_2_.svg	
+FAIL	2/4	Diagram_of_the_human_heart_multilingual_.svg	
+skip		ConductionsystemoftheheartwithoutHeart.svg	unsupported geometry: <clippath>
+FAIL	0/4	Diagram_of_the_human_heart_se.svg	
+FAIL	1/4	Heart_circulation_diagram.svg	
+skip		Symptoms_of_coronavirus_disease_2019_4.0.svg	unsupported geometry: <image>
+error		Heart_chambers_and_valves_schematic.svg	convert exit 1
+skip		Diagram_of_the_human_heart_cropped_de.svg	no clean 4 chambers (need ≥40k area each)
