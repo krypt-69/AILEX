@@ -67,3 +67,17 @@ Thumbs.db
 
 # Machine-specific pnpm store location
 .npmrc
+
+# ==========================================
+# GENERATED MEDIA & ARTIFACTS (DO NOT TRACK)
+# ==========================================
+# POC Discovery artifacts (downloaded/processed SVGs, PNGs, and intermediate JSON)
+scripts/poc/discovery/*.png
+scripts/poc/discovery/*.svg
+scripts/poc/discovery/*.json
+
+# Audio files (generated TTS/STT artifacts)
+*.wav
+
+# POC Heart test artifacts (annotated, predictions, reports, etc.)
+scripts/poc/heart/
